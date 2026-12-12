@@ -233,16 +233,11 @@ android {
         all {
             signingConfig releaseSigning
 
-            applicationVariants.configureEach { variant ->
-                variant.outputs.configureEach {
-                    def channelFlavor = variant.productFlavors.find { it.dimension == "channel" }
-                    def channel = channelFlavor ? channelFlavor.name : ""
-                    // Override signingConfig to debug if the "nightly" flavor is selected
-                    if (channel == "nightly") {
-                        signingConfig = signingConfigs.debug
-                    }
-                }
-            }
+            // NOTE: upstream overrode the signing config to debug for the
+            // nightly channel here, but ApplicationVariant.signingConfig is
+            // read-only on AGP 9 and the old condition never matched, so the
+            // block was dead code. releaseSigning above already falls back to
+            // the debug config when no keystore.properties is present.
             pseudoLocalesEnabled true
         }
 
