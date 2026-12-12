@@ -342,15 +342,29 @@ android {
             manifest.srcFile "nightly/AndroidManifest.xml"
         }
 
-        lawnWithQuickstepGithub {
+        // Variant source sets include the edition dimension (4th flavor
+        // dimension), so each channel variant exists in ios and stock form.
+        lawnWithQuickstepGithubIos {
             manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
         }
 
-        lawnWithQuickstepNightly {
+        lawnWithQuickstepGithubStock {
             manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
         }
 
-        lawnWithQuickstepPlay {
+        lawnWithQuickstepNightlyIos {
+            manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
+        }
+
+        lawnWithQuickstepNightlyStock {
+            manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
+        }
+
+        lawnWithQuickstepPlayIos {
+            manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
+        }
+
+        lawnWithQuickstepPlayStock {
             manifest.srcFile "quickstep/AndroidManifest-launcher.xml"
         }
 
