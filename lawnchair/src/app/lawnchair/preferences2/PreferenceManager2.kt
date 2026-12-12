@@ -52,6 +52,7 @@ import app.lawnchair.ui.preferences.components.HiddenAppsInSearch
 import app.lawnchair.ui.preferences.data.liveinfo.LiveInformationManager
 import app.lawnchair.util.kotlinxJson
 import app.lawnchair.views.overlay.FullScreenOverlayMode
+import com.android.launcher3.BuildConfig
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.InvariantDeviceProfile.INDEX_DEFAULT
 import com.android.launcher3.LauncherAppState
@@ -110,10 +111,15 @@ class PreferenceManager2 private constructor(private val context: Context) :
 
     val iconShape = preference(
         key = stringPreferencesKey(name = "icon_shape"),
-        defaultValue = IconShape.fromString(
-            value = context.getString(R.string.config_default_icon_shape),
-            context = context,
-        ) ?: IconShape.Circle,
+        // iOS flavor masks every icon into the Cupertino squircle by default.
+        defaultValue = if (BuildConfig.IOS_MODE) {
+            IconShape.Cupertino
+        } else {
+            IconShape.fromString(
+                value = context.getString(R.string.config_default_icon_shape),
+                context = context,
+            ) ?: IconShape.Circle
+        },
         parse = {
             IconShape.fromString(value = it, context = context)
                 ?: IconShapeManager.getSystemIconShape(context)
@@ -561,7 +567,9 @@ class PreferenceManager2 private constructor(private val context: Context) :
 
     val enableSmartspace = preference(
         key = booleanPreferencesKey(name = "enable_smartspace"),
-        defaultValue = context.resources.getBoolean(R.bool.config_default_enable_smartspace),
+        // iOS home screens have no At a Glance widget; keep the top clean.
+        defaultValue = !BuildConfig.IOS_MODE &&
+            context.resources.getBoolean(R.bool.config_default_enable_smartspace),
         onSet = { reloadHelper.restart() },
     )
 

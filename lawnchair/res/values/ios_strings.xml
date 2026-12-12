@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  iOS flavor labels. These live in shared resources (not ios/res) because
+  LauncherOptionsPopup is compiled into every variant and references them;
+  only the ios flavor adds the matching entries to the popup order
+  (gated by BuildConfig.IOS_MODE in LauncherOptionsPopup.kt).
+-->
+<resources>
+    <string name="ios_app_library">App Library</string>
+    <string name="ios_spotlight">Spotlight Search</string>
+    <string name="ios_control_center">Control Center</string>
+</resources>

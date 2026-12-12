@@ -172,8 +172,11 @@ android {
 
     applicationVariants.configureEach { variant ->
         variant.outputs.configureEach {
-            def channel = variant.productFlavors.last().name
-            outputFileName = "IOSLauncher.${variant.versionName}.$channel.${variant.buildType.name}.apk"
+            def channelFlavor = variant.productFlavors.find { it.dimension == "channel" }
+            def channel = channelFlavor ? channelFlavor.name : "unknown"
+            def editionFlavor = variant.productFlavors.find { it.dimension == "edition" }
+            def prefix = (editionFlavor && editionFlavor.name == "ios") ? "IOSLauncher" : "Lawnchair"
+            outputFileName = "${prefix}.${variant.versionName}.$channel.${variant.buildType.name}.apk"
         }
     }
 
@@ -232,9 +235,10 @@ android {
 
             applicationVariants.configureEach { variant ->
                 variant.outputs.configureEach {
-                    def channel = variant.productFlavors.last().name
+                    def channelFlavor = variant.productFlavors.find { it.dimension == "channel" }
+                    def channel = channelFlavor ? channelFlavor.name : ""
                     // Override signingConfig to debug if the "nightly" flavor is selected
-                    if (channel.any { it == "nightly" }) {
+                    if (channel == "nightly") {
                         signingConfig = signingConfigs.debug
                     }
                 }
@@ -265,7 +269,7 @@ android {
     }
 
     // See: https://developer.android.com/studio/build/build-variants#flavor-dimensions
-    flavorDimensions += ["app", "recents", "channel"]
+    flavorDimensions += ["app", "recents", "channel", "edition"]
 
     productFlavors {
         lawn {
@@ -291,6 +295,20 @@ android {
             applicationId "app.lawnchair.play"
             dimension "channel"
             isDefault true
+        }
+
+        // Edition dimension: gates all iOS behaviors behind BuildConfig.IOS_MODE.
+        // `stock` (declared first, so plain assembleDebug builds stock Lawnchair)
+        // keeps upstream behavior; `ios` links :lib:liquidglass and compiles the
+        // ios/ source set (App Library, Spotlight, Control Center, Liquid Glass).
+        stock {
+            dimension "edition"
+            buildConfigField "boolean", "IOS_MODE", "false"
+        }
+
+        ios {
+            dimension "edition"
+            buildConfigField "boolean", "IOS_MODE", "true"
         }
 
         configureEach {
@@ -345,6 +363,15 @@ android {
             res.srcDirs = ['quickstep/res', 'quickstep/recents_ui_overrides/res']
             java.srcDirs = ['quickstep/src', 'quickstep/recents_ui_overrides/src']
             manifest.srcFile "quickstep/AndroidManifest.xml"
+        }
+
+        // iOS-flavor-only code and resources (package app.lawnchair.ios).
+        // Kept outside src/ on purpose: main.java.srcDirs includes 'src', so
+        // anything under src/ios would leak into the stock variant.
+        ios {
+            java.srcDirs = ['ios/src']
+            res.srcDirs = ['ios/res']
+            manifest.srcFile 'ios/AndroidManifest.xml'
         }
     }
 }
@@ -454,6 +481,11 @@ dependencies {
     implementation libs.hoko.blur
 
     implementation libs.androidx.window
+
+    // Liquid Glass (Kyant Backdrop port, Apache-2.0) — iOS flavor only.
+    // Stock variants neither link nor reference this module.
+    iosImplementation project(':lib:liquidglass')
+    iosImplementation 'io.github.kyant0:shapes:1.2.1'
 }
 
 ksp {

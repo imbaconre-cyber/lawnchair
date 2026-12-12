@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  iOS flavor manifest (merged only into ios variants).
+  Adds the three Liquid Glass overlay activities. They are launched from
+  Lawnchair's long-press-empty-space popup by class name, so stock variants
+  (which lack these activities) are unaffected.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Required on Android 11+ to see launchable apps from the overlays. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <!-- Control Center tiles that Android allows normal apps to perform. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FLASHLIGHT" />
+
+    <application>
+        <activity
+            android:name="app.lawnchair.ios.IOSAppLibraryActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/IOSOverlayTheme"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="app.lawnchair.ios.IOSSpotlightActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/IOSOverlayTheme"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="app.lawnchair.ios.IOSControlCenterActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/IOSOverlayTheme"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+
+</manifest>

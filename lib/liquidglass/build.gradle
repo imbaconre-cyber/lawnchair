@@ -1,0 +1,38 @@
+/*
+ * :lib:liquidglass — Android port of Kyant0/AndroidLiquidGlass `backdrop`
+ * library (v2.0.2 sources from the `kmp` branch, commonMain + androidMain
+ * merged into a plain Android library; expect/actual resolved by keeping the
+ * Android actuals, which are @RequiresApi-guarded and no-op below API 31/33).
+ *
+ * License: Apache-2.0, see LICENSE in this directory and README.md.
+ * Consumed only by the `ios` product flavor of the app module
+ * (iosImplementation). Stock Lawnchair variants do not link this module.
+ */
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    namespace "com.kyant.backdrop"
+
+    defaultConfig {
+        minSdk 26
+    }
+
+    buildFeatures {
+        compose true
+    }
+}
+
+dependencies {
+    implementation platform(libs.compose.bom)
+    implementation libs.compose.ui
+    implementation libs.compose.foundation
+    implementation libs.androidx.core.ktx
+    // SDF shapes (Capsule, RoundedRectangle, ...) used by the lens effects.
+    implementation 'io.github.kyant0:shapes:1.2.1'
+    // org.intellij.lang.annotations.Language used by RuntimeShader APIs.
+    implementation 'org.jetbrains:annotations:26.1.0'
+}

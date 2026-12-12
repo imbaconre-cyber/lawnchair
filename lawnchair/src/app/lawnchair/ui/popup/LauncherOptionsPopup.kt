@@ -1,9 +1,12 @@
 package app.lawnchair.ui.popup
 
+import android.app.Activity
+import android.content.Intent
 import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import app.lawnchair.preferences2.PreferenceManager2.Companion.getInstance
+import com.android.launcher3.BuildConfig
 import com.android.launcher3.Launcher
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
@@ -21,7 +24,17 @@ object LauncherOptionsPopup {
         LauncherOptionPopupItem("widgets", true),
         LauncherOptionPopupItem("home_settings", true),
         LauncherOptionPopupItem("sys_settings", false),
-    )
+    ) + if (BuildConfig.IOS_MODE) {
+        // iOS flavor only: long-pressing empty home-screen space offers the
+        // iPhone-style App Library, Spotlight and Control Center overlays.
+        listOf(
+            LauncherOptionPopupItem("ios_app_library", true),
+            LauncherOptionPopupItem("ios_spotlight", true),
+            LauncherOptionPopupItem("ios_control_center", true),
+        )
+    } else {
+        emptyList()
+    }
 
     fun restoreMissingPopupOptions(
         launcher: Launcher,
@@ -106,6 +119,27 @@ object LauncherOptionsPopup {
                 LauncherEvent.LAUNCHER_SETTINGS_BUTTON_TAP_OR_LONGPRESS,
                 onStartHomeSettings,
             ),
+            // iOS overlays live in the ios flavor source set. They are launched
+            // by class name (see launchIOSOverlay) so this shared code compiles
+            // unchanged into the stock variant, where these entries never show.
+            "ios_app_library" to OptionItem(
+                launcher,
+                R.string.ios_app_library,
+                R.drawable.ic_app_drawer,
+                LauncherEvent.IGNORE,
+            ) { view -> launchIOSOverlay(view, "app.lawnchair.ios.IOSAppLibraryActivity") },
+            "ios_spotlight" to OptionItem(
+                launcher,
+                R.string.ios_spotlight,
+                R.drawable.ic_search,
+                LauncherEvent.IGNORE,
+            ) { view -> launchIOSOverlay(view, "app.lawnchair.ios.IOSSpotlightActivity") },
+            "ios_control_center" to OptionItem(
+                launcher,
+                R.string.ios_control_center,
+                R.drawable.ic_setting,
+                LauncherEvent.IGNORE,
+            ) { view -> launchIOSOverlay(view, "app.lawnchair.ios.IOSControlCenterActivity") },
         )
 
         val options = ArrayList<OptionItem>()
@@ -162,6 +196,21 @@ object LauncherOptionsPopup {
             "home_settings" -> LauncherOptionMetadata(
                 label = R.string.settings_button_text,
                 icon = R.drawable.ic_home_screen,
+            )
+
+            "ios_app_library" -> LauncherOptionMetadata(
+                label = R.string.ios_app_library,
+                icon = R.drawable.ic_app_drawer,
+            )
+
+            "ios_spotlight" -> LauncherOptionMetadata(
+                label = R.string.ios_spotlight,
+                icon = R.drawable.ic_search,
+            )
+
+            "ios_control_center" -> LauncherOptionMetadata(
+                label = R.string.ios_control_center,
+                icon = R.drawable.ic_setting,
             )
 
             else -> throw IllegalArgumentException("invalid popup option")
@@ -227,5 +276,24 @@ fun String.toLauncherOptions(): List<LauncherOptionPopupItem> {
 fun List<LauncherOptionPopupItem>.toOptionOrderString(): String {
     return this.joinToString("|") {
         if (it.isEnabled) "+${it.identifier}" else "-${it.identifier}"
+    }
+}
+
+/**
+ * Starts an iOS-flavor overlay activity by class name. Resolving the class
+ * lazily (instead of a compile-time reference) keeps this shared file
+ * buildable in the stock variant, which has no iOS activities.
+ */
+private fun launchIOSOverlay(view: View, activityClass: String): Boolean {
+    val context = view.context
+    val intent = Intent(Intent.ACTION_MAIN).setClassName(context, activityClass)
+    if (context !is Activity) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    return try {
+        context.startActivity(intent)
+        true
+    } catch (e: Exception) {
+        false
     }
 }

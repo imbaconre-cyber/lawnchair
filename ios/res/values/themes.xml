@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Translucent, borderless window so the Liquid Glass overlays float
+         directly over the home screen / wallpaper like iOS system UI. -->
+    <style name="IOSOverlayTheme" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:colorAccent">#0A84FF</item>
+    </style>
+</resources>

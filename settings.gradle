@@ -90,6 +90,11 @@ include ':compatLib:compatLibVT'
 include ':compatLib:compatLibVU'
 include ':compatLib:compatLibVV'
 
+// Liquid Glass effects library (Kyant0/AndroidLiquidGlass port, Apache-2.0).
+// Linked only by the `ios` product flavor of the app module.
+include ':lib:liquidglass'
+project(':lib:liquidglass').projectDir = new File(rootDir, 'lib/liquidglass')
+
 include ':baseline-profile'
 
 include ':androidx-lib'
