@@ -494,7 +494,6 @@ dependencies {
     // Liquid Glass (Kyant Backdrop port, Apache-2.0) — iOS flavor only.
     // Stock variants neither link nor reference this module.
     iosImplementation project(':lib:liquidglass')
-    iosImplementation 'io.github.kyant0:shapes:1.2.1'
 }
 
 ksp {
