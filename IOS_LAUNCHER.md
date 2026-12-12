@@ -88,8 +88,8 @@ wallpaper like iOS.
   Haptics ✅ (`IOSHaptics` + Compose long-press/drag ticks).
   Widgets remain Android widgets hosted by Lawnchair (rounded by the
   widget host); parallax/wallpaper zoom and golden-image tests need a
-  device/emulator pass and are left as follow-ups. Bundled font: Inter
-  variable font (`ios/res/font/inter.ttf`, OFL) replaces the SF Pro role.
+  device/emulator pass and are left as follow-ups. Font: Inter (the
+  static weights Lawnchair already bundles, SIL OFL) fills the SF Pro role.
 
 ## Known limits (Android cannot be a literal 1:1 iPhone)
 
@@ -121,5 +121,5 @@ the APKs as the `IOSLauncher-APK` artifact:
 - `:lib:liquidglass`: Apache-2.0, Copyright Kyant — see
   `lib/liquidglass/LICENSE` and `lib/liquidglass/README.md`.
 - `io.github.kyant0:shapes`: Apache-2.0.
-- Inter font: SIL Open Font License 1.1 (variable font from
-  google/fonts, bundled in `ios/res/font/inter.ttf`).
+- Inter font: SIL Open Font License 1.1 (static weights bundled by
+  upstream Lawnchair in `lawnchair/res/font/`).

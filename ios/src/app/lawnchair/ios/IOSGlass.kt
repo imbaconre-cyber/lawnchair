@@ -78,13 +78,18 @@ import com.kyant.shapes.RoundedRectangle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Bundled Inter variable font (ios/res/font/inter.ttf, SIL OFL 1.1). */
+/**
+ * Inter — Lawnchair already bundles the static Inter weights
+ * (lawnchair/res/font/inter_*.ttf, SIL OFL 1.1), so the iOS flavor reuses
+ * them instead of shipping a second copy. Light maps to Regular (no Light
+ * static is bundled upstream).
+ */
 val IOSFontFamily: FontFamily = FontFamily(
-    Font(R.font.inter, FontWeight.Light),
-    Font(R.font.inter, FontWeight.Normal),
-    Font(R.font.inter, FontWeight.Medium),
-    Font(R.font.inter, FontWeight.SemiBold),
-    Font(R.font.inter, FontWeight.Bold),
+    Font(R.font.inter_regular, FontWeight.Light),
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semi_bold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
 )
 
 /** iOS system blue. */
