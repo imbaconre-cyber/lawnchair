@@ -1,0 +1,29 @@
+name: Build iOS Launcher APK
+
+on:
+  push:
+    branches:
+      - ios
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-encryption-key: Da25KUVSE5jbGds2zXmfXw==
+      - name: Build APK
+        run: ./gradlew assembleLawnWithQuickstepGithubDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: IOSLauncher-APK
+          path: build/outputs/apk/**/*.apk
