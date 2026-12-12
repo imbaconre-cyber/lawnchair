@@ -738,7 +738,7 @@ private fun IOSPillSlider(
                         IOSHaptics.tick(context)
                     },
                     onDragCancel = { onSettled(display) },
-                    onDrag = { change, dragAmount ->
+                    onVerticalDrag = { change, dragAmount ->
                         change.consume()
                         display = (display - dragAmount / size.height.toFloat()).coerceIn(0f, 1f)
                     },
